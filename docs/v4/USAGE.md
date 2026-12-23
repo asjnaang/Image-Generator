@@ -1,3 +1,5 @@
+> Version 4 (October 2025), kept for its side-by-side samples and timings. For the current version, see the [README](../../README.md).
+
 # Usage Guide
 
 ## Quick Start

@@ -128,7 +128,7 @@ def _batch(args: argparse.Namespace) -> int:
     if args.models.strip() == "all":
         models = _that_run_here(models, studio.machine, args.precision)
     _agree(studio, models, args.precision)
-    print(f"{len(jobs)} prompts, {len(models)} model{'s' * (len(models) > 1)}")
+    print(f"{len(jobs)} prompt{'s' * (len(jobs) > 1)}, {len(models)} model{'s' * (len(models) > 1)}")
     pictures = studio.run(
         models, jobs, lambda m, j: args.output / m.key / f"{j.name}.png", args.precision, args.overwrite
     )
