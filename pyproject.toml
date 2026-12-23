@@ -1,0 +1,48 @@
+[project]
+name = "imagegen"
+version = "5.0.0"
+description = "Local image studio: prompts in, images out, on your own machine"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+dependencies = [
+  "huggingface-hub>=1.32,<2",
+  "pillow>=13",
+  # Apple Silicon: native MLX engine
+  "mflux==0.25.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
+  # Everything else: PyTorch engine (NVIDIA, or slow on the CPU)
+  "accelerate>=1.0; sys_platform != 'darwin' or platform_machine != 'arm64'",
+  "diffusers==0.43.0; sys_platform != 'darwin' or platform_machine != 'arm64'",
+  "torch>=2.13; sys_platform != 'darwin' or platform_machine != 'arm64'",
+  "transformers>=5.5,<6; sys_platform != 'darwin' or platform_machine != 'arm64'",
+]
+
+[project.scripts]
+imagegen = "imagegen.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.16"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/imagegen"]
+
+[tool.uv]
+default-groups = []
+environments = [
+  "sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "sys_platform == 'linux'",
+  "sys_platform == 'win32'",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

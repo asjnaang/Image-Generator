@@ -46,3 +46,8 @@ Thumbs.db
 # Model cache
 .cache/
 models/
+
+# Generated
+output/
+.uv/
+.venv/
