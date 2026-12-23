@@ -79,7 +79,7 @@ shows the choice for any size. Why these models, and where the facts come from: 
 
 | You see | Do |
 | --- | --- |
-| The download stopped | Run the same command again. It carries on where it stopped. |
+| The download stopped | Run the same command again. The files that already arrived are kept. |
 | Not enough disk space | Set `HF_HOME` to a folder on a larger disk. Models are shared with other tools that use that folder. |
 | The Mac slows down or the run is killed | Close other apps, use a smaller `--size`, or add `--precision q4`. |
 | Port 7860 is in use | `./imagegen ui --port 7861` |

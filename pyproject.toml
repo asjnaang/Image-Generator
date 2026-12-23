@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = "MIT"
 dependencies = [
+  "httpx",
   "huggingface-hub>=1.32,<2",
   "pillow>=13",
   # Apple Silicon: native MLX engine

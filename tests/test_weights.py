@@ -1,6 +1,7 @@
 import shutil
 from collections import namedtuple
 
+import httpx
 import huggingface_hub
 import pytest
 from huggingface_hub.errors import LocalEntryNotFoundError
@@ -36,22 +37,24 @@ def hub(tmp_path, monkeypatch):
         if not (snapshot / "one").exists():
             file("one")
         if hub_state.offline:
-            raise LocalEntryNotFoundError("no network")
+            raise hub_state.error("no network")
         if not (snapshot / "two").exists():
             file("two")
         return str(snapshot)
 
     class hub_state:
         offline = False
+        error = LocalEntryNotFoundError
 
     hub_state.calls, hub_state.repo = calls, repo
     monkeypatch.setattr(huggingface_hub, "snapshot_download", download)
     return hub_state
 
 
-def test_interrupted_download_is_not_taken_for_a_finished_one(hub):
-    hub.offline = True
-    with pytest.raises(ImagegenError, match="carries on where it stopped"):
+@pytest.mark.parametrize("error", [LocalEntryNotFoundError, httpx.RemoteProtocolError, httpx.ConnectError, OSError])
+def test_interrupted_download_is_not_taken_for_a_finished_one(hub, error):
+    hub.offline, hub.error = True, error
+    with pytest.raises(ImagegenError, match="files that arrived are kept"):
         weights.ensure(SOURCE, "Model", "mflux")
     assert weights.local(SOURCE) is None  # half the files are there
     hub.offline = False

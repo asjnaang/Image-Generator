@@ -52,6 +52,7 @@ def ensure(weights: Weights, name: str, engine: str, refresh: bool = False) -> P
     if folder:
         return folder
     _check_room(weights, name)
+    from httpx import HTTPError  # what a dropped connection raises
     from huggingface_hub.errors import GatedRepoError, HfHubHTTPError, LocalEntryNotFoundError
 
     try:
@@ -61,10 +62,10 @@ def ensure(weights: Weights, name: str, engine: str, refresh: bool = False) -> P
             f"{name} asks you to accept its terms first. Open https://huggingface.co/{weights.repo}, accept them "
             "there, then run: uv run hf auth login"
         ) from None
-    except (LocalEntryNotFoundError, HfHubHTTPError, OSError) as e:
+    except (LocalEntryNotFoundError, HfHubHTTPError, HTTPError, OSError) as e:
         reason = str(e).strip().splitlines()[0] if str(e).strip() else type(e).__name__
         raise ImagegenError(
-            f"The download of {name} stopped: {reason}\nRun the same command again; it carries on where it stopped."
+            f"The download of {name} stopped: {reason}\nRun the same command again; the files that arrived are kept."
         ) from None
     (folder / DONE).touch()
     return folder

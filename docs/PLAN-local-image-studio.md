@@ -11,11 +11,11 @@ Non-goals: image editing, LoRA, upscaling, video, a node editor, re-hosting weig
 
 ## Done when
 - [ ] A fresh clone goes from `./imagegen "a red fox"` to an image with no other step than the weights download
-- [ ] 36 GB resolves to 8-bit weights and 64 GB to full precision, shown by `./imagegen models --ram N`
-- [ ] The v4 JSON files and the v4 command line still work
+- [x] 36 GB resolves to 8-bit weights and 64 GB to full precision, shown by `./imagegen models --ram N`
+- [x] The v4 JSON files and the v4 command line still work
 - [ ] The Apple engine runs through the real mflux package and the other engine through the real diffusers package
 - [ ] The web page makes an image, shows progress, cancels, and survives a reload
-- [ ] Tests, lint and leak check pass; what needs a Mac is listed with the command that proves it
+- [x] Tests, lint and leak check pass; what needs a Mac is listed with the command that proves it
 
 ## Analysis
 - v4 is one script with menus and seven models from 2022-2024; memory advice exists only as a table
@@ -68,28 +68,44 @@ Self-review before building (the owner asked for the finished branch, so no outs
 ## Variant paths
 | Item | Path (fresh, resumed, rebuilt, legacy data, empty input, killed mid-run, gate bypass, span start/end) | Test or observation |
 | --- | --- | --- |
-| 2 | R1: download killed half-way, then run again | |
-| 2 | R2: 8, 16, 24, 32, 36, 48, 64, 128 GB; precision forced above the tier | |
-| 2 | R3: `../x`, `a/b`, `a b` and `a_b`, empty name, empty file | |
-| 2 | R4: re-run unchanged; changed prompt, seed, size; image from another tool in place; killed while saving | |
-| 2 | R5: one image fails, one model fails to load | |
-| 2 | R7: real mflux and real diffusers installed, arguments bound against them | |
-| 2 | R9: restricted model without agreement, in a batch, with no terminal | |
-| 2, 4 | v4 JSON (simple and advanced), v4 command line with and without `multi` | |
-| 3 | R6: foreign Host, foreign Origin, form post, path outside the output folder | |
-| 3 | R8: load and generate from the page with the real mflux package | |
-| 3 | cancel while generating, second request while busy, reload mid-run | |
+| 2 | R1: download killed half-way, then run again | `tests/test_weights.py`; and the real Hugging Face library against a local server that cut the connection: refused, then completed, then no network used. This found and fixed a crash on a dropped connection |
+| 2 | R2: 8, 16, 24, 32, 36, 48, 64, 128 GB; precision forced above the tier | `tests/test_catalog.py`; `imagegen models --ram N` |
+| 2 | R3: `../x`, `a/b`, `a b` and `a_b`, empty name, empty file | `tests/test_prompts.py` names and bad files |
+| 2 | R4: re-run unchanged; changed prompt, seed, size; image from another tool in place; killed while saving | `tests/test_cli.py` re-run, picture from elsewhere, killed while saving |
+| 2 | R5: one image fails, one model fails to load | `tests/test_cli.py::test_one_failure_does_not_stop_the_rest` |
+| 2 | R7: real mflux and real diffusers installed, arguments bound against them | `tests/test_engine_contract.py`: run with mflux 0.25.0 and with diffusers 0.43.0 |
+| 2 | R9: restricted model without agreement, in a batch, with no terminal | `tests/test_cli.py::test_restricted_licence_needs_a_yes` |
+| 2, 4 | v4 JSON (simple and advanced), v4 command line with and without `multi` | `tests/test_prompts.py`, `tests/test_v4_command.py`; the old command run by hand from another folder |
+| 3 | R6: foreign Host, foreign Origin, form post, path outside the output folder | `tests/test_web.py` other websites, files outside the folder |
+| 3 | R8: load and generate from the page with the real mflux package | Two orders of two pictures through the page's server with mflux 0.25.0 on small random weights: load, 4 steps, second order without reloading |
+| 3 | cancel while generating, second request while busy, reload mid-run | `tests/test_web.py::test_busy_and_stop`; the page's script run in a simulated browser (20 checks) |
 
 ## Status
 - [x] 1 Plan
-- [ ] 2
-- [ ] 3
-- [ ] 4
+- [x] 2 feat: pick, download and run current local models by memory size
+- [x] 3 in the same commit as 2: the page and the command line share the runner
+- [x] 4 feat: one-command setup, new docs, and the v4 command kept working
 
 ## Results
 | Goal / Done-when line | Evidence | State |
 | --- | --- | --- |
+| Fresh clone to picture | Setup from a copy, with and without uv on the machine: works on Linux. A picture from real weights: needs a Mac | not verified on a Mac |
+| 36 GB is 8-bit, 64 GB is full precision | `test_36_and_64_gb_run_every_model`; Ming-Image stays 8-bit on 64 GB | done |
+| v4 files and command | `tests/test_v4_command.py`, sample files load at the v4 sizes | done |
+| Real mflux and diffusers | Pictures made through both packages with small random weights. For mflux the final picture decoder was replaced, because it takes minutes on a CPU | done, picture content not verified |
+| Web page | Server tests, and its script in a simulated browser. Not looked at in a real browser | behaviour done, looks not verified |
+| Tests, lint, leak check | All pass | done |
+
+### To check on a Mac
+
+```bash
+./imagegen models
+./imagegen "a red fox in fresh snow at sunrise, soft light, photo" --open
+./imagegen ui
+./imagegen batch simple_prompts.json -m z-image,klein
+```
 
 ## Left for later
+- Faster half-precision mode for M1-family Macs: mflux offers it for some models; measure on such a Mac first.
 - Ming-Image 0.2: when mflux names it.
 - Editing a photo by instruction (FLUX.2 klein supports it in mflux): a separate feature.
