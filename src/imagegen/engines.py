@@ -45,8 +45,11 @@ class MfluxEngine:
     """Apple Silicon, through mflux and MLX."""
 
     def __init__(self, model: Model, folder: Path):
+        import mlx.core as mx
         from mflux.models.common.config import ModelConfig
 
+        # MLX keeps freed memory for reuse, without limit by default. That took 7 GB more and made the machine swap.
+        mx.set_cache_limit(10**9)
         module, name = model.mflux_class.split(":")
         self._model = getattr(importlib.import_module(module), name)(
             model_config=getattr(ModelConfig, model.mflux_config)(),
