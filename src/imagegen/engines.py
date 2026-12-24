@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from imagegen.catalog import Model
+from imagegen.errors import Cancelled
 
 if TYPE_CHECKING:
     from PIL.Image import Image
@@ -50,10 +51,15 @@ class MfluxEngine:
         self._on_step(t + 1, config.num_inference_steps)
 
     def generate(self, prompt: str, width: int, height: int, seed: int, on_step: OnStep) -> Image:
+        from mflux.utils.exceptions import StopImageGenerationException  # what mflux makes of Ctrl+C
+
         self._on_step = on_step
-        result = self._model.generate_image(
-            seed=seed, prompt=prompt, num_inference_steps=self._steps, width=width, height=height
-        )
+        try:
+            result = self._model.generate_image(
+                seed=seed, prompt=prompt, num_inference_steps=self._steps, width=width, height=height
+            )
+        except StopImageGenerationException:
+            raise Cancelled from None
         return flatten(result.image)
 
     def close(self) -> None:

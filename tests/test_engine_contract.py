@@ -6,6 +6,8 @@ import inspect
 import pytest
 
 from imagegen.catalog import LEVELS, MODELS
+from imagegen.engines import MfluxEngine
+from imagegen.errors import Cancelled
 
 BITS = {"q4": 4, "q6": 6, "q8": 8, "bf16": 16}
 
@@ -33,6 +35,20 @@ def test_mflux_tiers_and_weight_names_agree():
         if stem:  # Ming-Image is published but not yet named in mflux's own table
             for level, source in model.weights.items():
                 assert source.repo == prequantized.repo_id(stem, BITS[level])
+
+
+def test_ctrl_c_in_mflux_stops_the_run():
+    """mflux turns Ctrl+C into an error of its own, which must not count as one failed picture in a batch."""
+    stopped = pytest.importorskip("mflux.utils.exceptions").StopImageGenerationException
+
+    class Interrupted:
+        def generate_image(self, **options):
+            raise stopped("Stopping image generation at step 1/4")
+
+    engine = MfluxEngine.__new__(MfluxEngine)
+    engine._model, engine._steps = Interrupted(), 4
+    with pytest.raises(Cancelled):
+        engine.generate("a fox", 256, 256, 1, lambda step, steps: None)
 
 
 @pytest.mark.parametrize(
