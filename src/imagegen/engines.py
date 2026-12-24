@@ -11,6 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from imagegen import hardware
 from imagegen.catalog import Model
 from imagegen.errors import Cancelled
 
@@ -31,6 +32,15 @@ def create(engine: str, model: Model, folder: Path) -> Engine:
     return (MfluxEngine if engine == "mflux" else DiffusersEngine)(model, folder)
 
 
+def mflux_options(model: Model) -> dict[str, object]:
+    options = dict(model.mflux_options)
+    if model.half_precision and hardware.chip().startswith(("Apple M1", "Apple M2")):
+        import mlx.core as mx
+
+        options["compute_precision"] = mx.float16
+    return options
+
+
 class MfluxEngine:
     """Apple Silicon, through mflux and MLX."""
 
@@ -41,7 +51,7 @@ class MfluxEngine:
         self._model = getattr(importlib.import_module(module), name)(
             model_config=getattr(ModelConfig, model.mflux_config)(),
             model_path=str(folder),
-            **model.mflux_options,
+            **mflux_options(model),
         )
         self._steps = model.steps
         self._on_step: OnStep = lambda step, steps: None

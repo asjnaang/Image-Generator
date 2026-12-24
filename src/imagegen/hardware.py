@@ -27,6 +27,11 @@ def ram_gb() -> int:
     return round(size / GIB)
 
 
+def chip() -> str:
+    """The processor's name on a Mac, such as 'Apple M1 Max'."""
+    return subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip()
+
+
 def _windows_memory() -> int:
     import ctypes
 

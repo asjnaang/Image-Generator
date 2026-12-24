@@ -36,6 +36,7 @@ class Model:
     terms: str = ""  # set when the licence restricts use: shown, and agreed to, before a download
     terms_url: str = ""
     mflux_options: dict[str, object] = field(default_factory=dict)
+    half_precision: bool = False  # mflux can run it in the format that M1 and M2 chips are faster at
 
     @property
     def restricted(self) -> bool:
@@ -69,6 +70,7 @@ MODELS: dict[str, Model] = {
             licence="Apache-2.0",
             mflux_class="mflux.models.flux2.variants:Flux2Klein",
             mflux_config="flux2_klein_4b",
+            half_precision=True,
             weights=_tiers("flux2-klein-4b", {"q4": (4.6, 16), "q6": (6.6, 24), "q8": (8.6, 36), "bf16": (16.0, 64)}),
             hub=Weights("black-forest-labs/FLUX.2-klein-4B", 16.0, 24),
             hub_options={"guidance_scale": 1.0},

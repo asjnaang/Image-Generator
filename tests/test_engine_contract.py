@@ -5,8 +5,9 @@ import inspect
 
 import pytest
 
+from imagegen import hardware
 from imagegen.catalog import LEVELS, MODELS
-from imagegen.engines import MfluxEngine
+from imagegen.engines import MfluxEngine, mflux_options
 from imagegen.errors import Cancelled
 
 BITS = {"q4": 4, "q6": 6, "q8": 8, "bf16": 16}
@@ -35,6 +36,20 @@ def test_mflux_tiers_and_weight_names_agree():
         if stem:  # Ming-Image is published but not yet named in mflux's own table
             for level, source in model.weights.items():
                 assert source.repo == prequantized.repo_id(stem, BITS[level])
+
+
+@pytest.mark.parametrize(("chip", "half"), [("Apple M1 Max", True), ("Apple M2", True), ("Apple M4 Pro", False)])
+def test_half_precision_only_where_it_is_faster(monkeypatch, chip, half):
+    """M1 and M2 have no hardware for bf16, the number format of these models."""
+    mx = pytest.importorskip("mlx.core")
+    monkeypatch.setattr(hardware, "chip", lambda: chip)
+    for model in MODELS.values():
+        cls = getattr(importlib.import_module(model.mflux_class.split(":")[0]), model.mflux_class.split(":")[1])
+        offered = "compute_precision" in inspect.signature(cls.__init__).parameters
+        assert offered or not model.half_precision
+        extra = {"compute_precision": mx.float16} if half and model.half_precision else {}
+        expected = {**model.mflux_options, **extra}
+        assert mflux_options(model) == expected
 
 
 def test_ctrl_c_in_mflux_stops_the_run():
