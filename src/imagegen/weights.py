@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import os
 import shutil
+import signal
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from imagegen.catalog import Weights
@@ -56,7 +60,8 @@ def ensure(weights: Weights, name: str, engine: str, refresh: bool = False) -> P
     from huggingface_hub.errors import GatedRepoError, HfHubHTTPError, LocalEntryNotFoundError
 
     try:
-        folder = Path(_fetch(weights.repo, engine))
+        with _ctrl_c_stops_it():
+            folder = Path(_fetch(weights.repo, engine))
     except GatedRepoError:
         raise ImagegenError(
             f"{name} asks you to accept its terms first. Open https://huggingface.co/{weights.repo}, accept them "
@@ -69,6 +74,30 @@ def ensure(weights: Weights, name: str, engine: str, refresh: bool = False) -> P
         ) from None
     (folder / DONE).touch()
     return folder
+
+
+def abort() -> None:
+    """Cut off a running download. The library would first finish every file it has started, gigabytes later."""
+    from huggingface_hub.utils._xet import abort_xet_session
+
+    abort_xet_session()
+
+
+@contextmanager
+def _ctrl_c_stops_it() -> Iterator[None]:
+    if threading.current_thread() is not threading.main_thread():  # only the main thread hears Ctrl+C
+        yield
+        return
+
+    def stop(signum, frame) -> None:
+        abort()
+        raise KeyboardInterrupt
+
+    before = signal.signal(signal.SIGINT, stop)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, before)
 
 
 def _fetch(repo: str, engine: str) -> str:

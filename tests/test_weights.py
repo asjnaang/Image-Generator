@@ -1,4 +1,5 @@
 import shutil
+import signal
 from collections import namedtuple
 
 import httpx
@@ -82,3 +83,16 @@ def test_full_disk_is_refused_before_downloading(hub, monkeypatch):
     with pytest.raises(ImagegenError, match="needs 1 GB more on the disk and 2 GB is free"):
         weights.ensure(SOURCE, "Model", "mflux")
     assert hub.calls == []
+
+
+def test_ctrl_c_cuts_a_download_off(hub, monkeypatch):
+    """Without the cut, the library finishes the files it has started, which can take many minutes."""
+    cut = []
+    monkeypatch.setattr("huggingface_hub.utils._xet.abort_xet_session", lambda: cut.append(1))
+    monkeypatch.setattr(weights, "_fetch", lambda repo, engine: signal.raise_signal(signal.SIGINT))
+    before = signal.getsignal(signal.SIGINT)
+    with pytest.raises(KeyboardInterrupt):
+        weights.ensure(SOURCE, "Model", "mflux")
+    assert cut == [1]
+    assert signal.getsignal(signal.SIGINT) is before
+    assert weights.local(SOURCE) is None

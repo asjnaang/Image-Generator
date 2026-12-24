@@ -236,5 +236,6 @@ def serve(machine: Machine, output: Path, port: int, open_browser: bool = True) 
         try:
             http.serve_forever()
         except KeyboardInterrupt:
+            weights.abort()  # a download would keep the program open until it finished
             print("\nClosed.")
     return 0
