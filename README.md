@@ -56,6 +56,7 @@ All the models:
 
 The numbers are download sizes. Macs with 16 GB and 24 GB get 4-bit and 6-bit versions. `./imagegen models --ram 24`
 shows the choice for any size. Why these models, and where the facts come from: [docs/MODELS.md](docs/MODELS.md).
+What we tested and how each did: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## Prompt files
 
