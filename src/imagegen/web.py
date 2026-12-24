@@ -132,10 +132,12 @@ class Desk:
             except FileNotFoundError:
                 continue
         found.sort(reverse=True)
-        return [
-            {"file": path.relative_to(self.output).as_posix(), "recipe": read_recipe(path)}
-            for _, path in found[:RECENT]
-        ]
+        shown = []
+        for _, path in found[:RECENT]:
+            recipe = read_recipe(path)
+            shape = prompts.shape_of(recipe.get("width"), recipe.get("height")) if recipe else None
+            shown.append({"file": path.relative_to(self.output).as_posix(), "recipe": recipe, "shape": shape})
+        return shown
 
     def picture(self, name: str) -> bytes | None:
         path = (self.output / name).resolve()
@@ -217,6 +219,8 @@ def _handler(desk: Desk) -> type[BaseHTTPRequestHandler]:
 
 
 def server(machine: Machine, output: Path, port: int) -> ThreadingHTTPServer:
+    if not 0 <= port <= 65535:
+        raise ImagegenError("--port goes from 0 to 65535.")
     try:
         return ThreadingHTTPServer((HOST, port), _handler(Desk(machine, output)))
     except OSError:

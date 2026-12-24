@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Image studio</title>
+<link rel="icon" href="data:,">
 <style>
   :root { color-scheme: light dark; --line: #8884; --soft: #8882; --accent: #3b6fe0; }
   * { box-sizing: border-box; }
@@ -21,7 +22,7 @@
   #about { font-size: 14px; margin: 0; opacity: .8; }
   #status { min-height: 52px; margin: 12px 0; }
   progress { width: 100%; height: 8px; accent-color: var(--accent); }
-  .bad { color: #c33; white-space: pre-wrap; }
+  .bad { color: light-dark(#c33, #ff8080); white-space: pre-wrap; }
   #pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
   figure { margin: 0; background: var(--soft); border-radius: 10px; overflow: hidden; }
   figure img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
@@ -82,7 +83,7 @@
   }
 
   async function loadPictures() {
-    $("pictures").replaceChildren(...(await get("/api/pictures")).map(({ file, recipe }) => {
+    $("pictures").replaceChildren(...(await get("/api/pictures")).map(({ file, recipe, shape }) => {
       const link = "/pictures/" + file.split("/").map(encodeURIComponent).join("/");
       const words = recipe?.prompt ?? file;
       const caption = node("figcaption", {}, node("p", { textContent: words, title: words }));
@@ -90,6 +91,7 @@
         caption.append(node("button", { type: "button", textContent: "Use these settings", onclick() {
           $("prompt").value = recipe.prompt;
           $("seed").value = recipe.seed;
+          if (shape) $("shape").value = shape;
           if (models.some(m => m.key === recipe.model)) $("model").value = recipe.model;
           about();
           $("prompt").focus();

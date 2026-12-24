@@ -47,6 +47,20 @@ def dimensions(shape: str, long_side: int | None = None) -> tuple[int, int]:
     return tuple(max(MIN_SIDE, round(side / MULTIPLE) * MULTIPLE) for side in (width, height))  # type: ignore
 
 
+def shape_of(width: object, height: object) -> str | None:
+    """The shape a picture of this size was made with, if it is one of ours."""
+    if not isinstance(width, int) or not isinstance(height, int):
+        return None
+    for long_side in (None, max(width, height)):
+        for shape in SHAPES:
+            try:
+                if dimensions(shape, long_side) == (width, height):
+                    return shape
+            except ImagegenError:
+                return None
+    return None
+
+
 def safe_name(text: str, limit: int = 60) -> str:
     """A file name that stays in its folder on every system."""
     name = re.sub(r"[^\w\-]+", "_", text, flags=re.UNICODE).strip("_")[:limit].rstrip("_")

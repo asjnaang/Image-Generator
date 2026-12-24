@@ -6,6 +6,7 @@ import time
 import pytest
 
 from imagegen import web
+from imagegen.errors import ImagegenError
 from imagegen.hardware import Machine
 
 
@@ -44,6 +45,7 @@ def test_make_and_show(site):
     wait(site)
     pictures = site("GET", "/api/pictures")[1]
     assert {p["recipe"]["seed"] for p in pictures} == {3, 4}
+    assert {p["shape"] for p in pictures} == {"phone"}  # "Use these settings" needs it: same seed, same picture
     assert site("GET", "/pictures/" + pictures[0]["file"])[1].startswith(b"\x89PNG")
 
 
@@ -96,3 +98,9 @@ def test_files_outside_the_output_folder_stay_private(site, tmp_path):
 def test_bad_orders_are_explained(site, order):
     status, answer = site("POST", "/api/make", order)
     assert status == 400 and answer["error"]
+
+
+@pytest.mark.parametrize("port", [-1, 65536])
+def test_impossible_port_is_explained(tmp_path, port):
+    with pytest.raises(ImagegenError, match="65535"):
+        web.server(Machine(36, "mflux"), tmp_path, port)
