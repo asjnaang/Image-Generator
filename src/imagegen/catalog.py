@@ -19,6 +19,8 @@ class Weights:
     repo: str
     download_gb: float
     needs_gb: int
+    skip: tuple[str, ...] = ()  # files in the repo that no picture needs
+    mflux_options: dict[str, object] = field(default_factory=dict)  # on top of the model's own
 
 
 @dataclass(frozen=True)
@@ -92,13 +94,24 @@ MODELS: dict[str, Model] = {
         ),
         Model(
             key="ming",
-            name="Ming-Image 0.1 Design",
+            name="Ming-Image Design",
             good_for="Posters, cards and layouts with text; slow",
             steps=12,
             licence="MIT",
             mflux_class="mflux.models.ming_image:MingImage",
             mflux_config="ming_image_design",
-            weights=_tiers("ming-image-0-1", {"q6": (19.4, 32), "q8": (25.2, 36)}),
+            weights={
+                **_tiers("ming-image-0-1", {"q6": (19.4, 32)}),
+                # Version 0.2 has no ready-made weights for mflux, so it is made smaller each time it loads. The
+                # picture half at 8-bit and the text half at 5-bit are what mflux found to match the original.
+                "q8": Weights(
+                    "inclusionAI/Ming-Image-0.2-Design",
+                    50.0,
+                    36,
+                    skip=("assets/*",),
+                    mflux_options={"quantize": 8, "text_encoder_quantize": 5},
+                ),
+            },
             # Frees the 16B text encoder once the prompt is read, so both halves are never in memory together
             mflux_options={"low_ram": True},
         ),
@@ -121,23 +134,26 @@ MODELS: dict[str, Model] = {
 }
 
 DEFAULT = "z-image"
+LEVEL_NAMES = {"draft": "klein", "balanced": "z-image", "best": "ming"}  # other names for the usual three choices
 
 
 def get(key: str) -> Model:
     try:
-        return MODELS[key]
+        return MODELS[LEVEL_NAMES.get(key, key)]
     except KeyError:
-        raise ImagegenError(f"There is no model called '{key}'. Choose from: {', '.join(MODELS)}.") from None
+        raise ImagegenError(
+            f"There is no model called '{key}'. Choose from: {', '.join([*LEVEL_NAMES, *MODELS])}."
+        ) from None
 
 
 def parse(text: str) -> list[Model]:
     """'z-image,klein' or 'all'. 'all' leaves out models with a restricted licence."""
     if text.strip() == "all":
         return [m for m in MODELS.values() if not m.restricted]
-    keys = list(dict.fromkeys(k.strip() for k in text.split(",") if k.strip()))
+    keys = [k.strip() for k in text.split(",") if k.strip()]
     if not keys:
         raise ImagegenError(f"Name at least one model: {', '.join(MODELS)}.")
-    return [get(k) for k in keys]
+    return list({m.key: m for m in map(get, keys)}.values())
 
 
 def fits(ram_gb: int, weights: Weights) -> bool:

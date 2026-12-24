@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from imagegen import hardware
-from imagegen.catalog import Model
+from imagegen.catalog import Model, Weights
 from imagegen.errors import Cancelled
 
 if TYPE_CHECKING:
@@ -28,12 +28,14 @@ class Engine(Protocol):
     def close(self) -> None: ...
 
 
-def create(engine: str, model: Model, folder: Path) -> Engine:
-    return (MfluxEngine if engine == "mflux" else DiffusersEngine)(model, folder)
+def create(engine: str, model: Model, source: Weights, folder: Path) -> Engine:
+    if engine == "mflux":
+        return MfluxEngine(model, folder, mflux_options(model, source))
+    return DiffusersEngine(model, folder)
 
 
-def mflux_options(model: Model) -> dict[str, object]:
-    options = dict(model.mflux_options)
+def mflux_options(model: Model, source: Weights) -> dict[str, object]:
+    options = {**model.mflux_options, **source.mflux_options}
     if model.half_precision and hardware.chip().startswith(("Apple M1", "Apple M2")):
         import mlx.core as mx
 
@@ -44,7 +46,7 @@ def mflux_options(model: Model) -> dict[str, object]:
 class MfluxEngine:
     """Apple Silicon, through mflux and MLX."""
 
-    def __init__(self, model: Model, folder: Path):
+    def __init__(self, model: Model, folder: Path, options: dict[str, object]):
         import mlx.core as mx
         from mflux.models.common.config import ModelConfig
 
@@ -54,7 +56,7 @@ class MfluxEngine:
         self._model = getattr(importlib.import_module(module), name)(
             model_config=getattr(ModelConfig, model.mflux_config)(),
             model_path=str(folder),
-            **mflux_options(model),
+            **options,
         )
         self._steps = model.steps
         self._on_step: OnStep = lambda step, steps: None

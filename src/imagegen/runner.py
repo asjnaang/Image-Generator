@@ -60,7 +60,7 @@ class Studio:
         self.events.model(model, level, source, missing)
         folder = weights.ensure(source, model.name, self.machine.engine)
         self.events.loading(model)
-        self._engine, self._key = engines.create(self.machine.engine, model, folder), (model.key, level)
+        self._engine, self._key = engines.create(self.machine.engine, model, source, folder), (model.key, level)
         return self._engine, level
 
     def close(self) -> None:

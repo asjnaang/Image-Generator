@@ -9,7 +9,7 @@ class StubEngine:
 
     made = []
 
-    def __init__(self, kind, model, folder):
+    def __init__(self, kind, model, source, folder):
         if model.key == "ernie" and StubEngine.broken_ernie:
             raise RuntimeError("bad weights")
         self.model = model

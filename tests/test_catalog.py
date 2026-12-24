@@ -53,3 +53,9 @@ def test_all_leaves_out_restricted_licences():
     for text in ("", "sdxl"):
         with pytest.raises(ImagegenError):
             catalog.parse(text)
+
+
+def test_the_three_levels_name_models_and_repeats_count_once():
+    assert [m.key for m in catalog.parse("draft,balanced,best,klein")] == ["klein", "z-image", "ming"]
+    with pytest.raises(ImagegenError, match="draft, balanced, best, z-image"):
+        catalog.parse("nicest")

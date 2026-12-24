@@ -31,7 +31,7 @@ def local(weights: Weights) -> Path | None:
     from huggingface_hub.errors import LocalEntryNotFoundError
 
     try:
-        folder = Path(snapshot_download(weights.repo, local_files_only=True))
+        folder = Path(snapshot_download(weights.repo, local_files_only=True, ignore_patterns=[*weights.skip]))
     except LocalEntryNotFoundError:
         return None
     if not (folder / DONE).is_file():
@@ -61,7 +61,7 @@ def ensure(weights: Weights, name: str, engine: str, refresh: bool = False) -> P
 
     try:
         with _ctrl_c_stops_it():
-            folder = Path(_fetch(weights.repo, engine))
+            folder = Path(_fetch(weights, engine))
     except GatedRepoError:
         raise ImagegenError(
             f"{name} asks you to accept its terms first. Open https://huggingface.co/{weights.repo}, accept them "
@@ -100,14 +100,14 @@ def _ctrl_c_stops_it() -> Iterator[None]:
         signal.signal(signal.SIGINT, before)
 
 
-def _fetch(repo: str, engine: str) -> str:
+def _fetch(weights: Weights, engine: str) -> str:
     if engine == "mflux":
         from huggingface_hub import snapshot_download
 
-        return snapshot_download(repo)
+        return snapshot_download(weights.repo, ignore_patterns=[*weights.skip])
     from diffusers import DiffusionPipeline  # skips files in the repo that the pipeline doesn't use
 
-    return DiffusionPipeline.download(repo)
+    return DiffusionPipeline.download(weights.repo)
 
 
 def _check_room(weights: Weights, name: str) -> None:
