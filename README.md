@@ -105,4 +105,4 @@ uv run ruff check src tests
 
 ## License
 
-MIT for this code. Each model has its own licence, listed above.
+[MIT](LICENSE) for this code. Each model has its own licence, listed above.
