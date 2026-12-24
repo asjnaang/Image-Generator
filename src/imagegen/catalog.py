@@ -55,7 +55,7 @@ MODELS: dict[str, Model] = {
         Model(
             key="z-image",
             name="Z-Image Turbo",
-            good_for="Everyday default: realistic photos and scenes",
+            good_for="Balanced, the default: photos, scenes, comics, correct words",
             steps=9,
             licence="Apache-2.0",
             mflux_class="mflux.models.z_image:ZImageTurbo",
@@ -67,7 +67,7 @@ MODELS: dict[str, Model] = {
         Model(
             key="klein",
             name="FLUX.2 klein 4B",
-            good_for="Fastest: drafts and trying out ideas",
+            good_for="Draft: fastest, but misspells and miscounts",
             steps=4,
             licence="Apache-2.0",
             mflux_class="mflux.models.flux2.variants:Flux2Klein",
@@ -95,7 +95,7 @@ MODELS: dict[str, Model] = {
         Model(
             key="ming",
             name="Ming-Image Design",
-            good_for="Posters, cards and layouts with text; slow",
+            good_for="Best: posters, stories and scenes; slow",
             steps=12,
             licence="MIT",
             mflux_class="mflux.models.ming_image:MingImage",
@@ -107,7 +107,7 @@ MODELS: dict[str, Model] = {
                 "q8": Weights(
                     "inclusionAI/Ming-Image-0.2-Design",
                     50.0,
-                    36,
+                    48,  # a batch peaks at 30 GB
                     skip=("assets/*",),
                     mflux_options={"quantize": 8, "text_encoder_quantize": 5},
                 ),

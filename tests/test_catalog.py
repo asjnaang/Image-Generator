@@ -25,9 +25,8 @@ def test_default_model_precision_follows_memory(ram, level):
 
 
 def test_36_and_64_gb_run_every_model():
-    assert {m.key: catalog.choose(m, 36, "mflux")[0] for m in catalog.MODELS.values()} == dict.fromkeys(
-        catalog.MODELS, "q8"
-    )
+    at_36 = {m.key: catalog.choose(m, 36, "mflux")[0] for m in catalog.MODELS.values()}
+    assert at_36 == {"z-image": "q8", "klein": "q8", "ernie": "q8", "ming": "q6", "flux3": "q8"}
     at_64 = {m.key: catalog.choose(m, 64, "mflux")[0] for m in catalog.MODELS.values()}
     assert at_64 == {"z-image": "bf16", "klein": "bf16", "ernie": "bf16", "ming": "q8", "flux3": "bf16"}
 

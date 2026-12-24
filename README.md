@@ -19,6 +19,7 @@ Prefer a page to a terminal? `./imagegen ui` opens the same thing in your browse
 | You want | Run |
 | --- | --- |
 | One picture | `./imagegen "a red fox"` |
+| A quick draft, or the best quality | `./imagegen "a red fox" -m draft`, or `-m best` |
 | Four tries, wide | `./imagegen "a red fox" -n 4 --shape landscape` |
 | The same picture again | `./imagegen "a red fox" --seed 1234` |
 | Every prompt in a file | `./imagegen batch simple_prompts.json` |
@@ -34,12 +35,23 @@ are made again. One failed picture doesn't stop the others, and the command then
 
 ## Models
 
+Three levels cover most needs. The times are for one picture on a 64 GB Mac with an older chip, first with little else running
+and then with other heavy programs open.
+
+| Level | Model | Time | Memory | Choose it for |
+| --- | --- | --- | --- | --- |
+| `-m draft` | `klein` | 32 s; 40-75 s | 17 GB | Trying out ideas. Good photos, but it misspells words and miscounts |
+| `-m balanced` (default) | `z-image` | 87 s; 2-4 min | 22 GB | Nearly everything: photos, comics, menus and posters with correct words |
+| `-m best` | `ming` | not measured; 5-7 min | 30 GB | Designed posters and rich scenes, when you can wait |
+
+All the models:
+
 | Name | Model | Good for | Licence | 36 GB Mac | 64 GB Mac |
 | --- | --- | --- | --- | --- | --- |
 | `z-image` (default) | Z-Image Turbo | Realistic photos and scenes | Apache-2.0 | 8-bit, 11.0 GB | full, 20.5 GB |
 | `klein` | FLUX.2 klein 4B | Speed: drafts and ideas | Apache-2.0 | 8-bit, 8.6 GB | full, 16.0 GB |
 | `ernie` | ERNIE-Image Turbo | Long prompts, counting, words in the picture | Apache-2.0 | 8-bit, 12.4 GB | full, 23.1 GB |
-| `ming` | Ming-Image 0.1 Design | Posters and layouts with text; slow | MIT | 8-bit, 25.2 GB | 8-bit, 25.2 GB |
+| `ming` | Ming-Image 0.2 Design (0.1 below 48 GB) | Posters, stories and scenes; slow | MIT | 6-bit, 19.4 GB | 8-bit, 50.0 GB |
 | `flux3` | FLUX 3 Image Klein | Highest public rank of these | Restricted, asks first | 8-bit, 9.9 GB | full, 18.5 GB |
 
 The numbers are download sizes. Macs with 16 GB and 24 GB get 4-bit and 6-bit versions. `./imagegen models --ram 24`

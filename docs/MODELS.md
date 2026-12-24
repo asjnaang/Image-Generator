@@ -11,8 +11,8 @@ Checked on 2026-12-22. Models and licences change; follow the links before relyi
 
 | Model | Public rank* | Licence | Steps |
 | --- | --- | --- | --- |
+| [Ming-Image 0.2 Design](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design) | 1094 | MIT | 12 |
 | [FLUX 3 Image Klein](https://huggingface.co/black-forest-labs/flux-3-image-klein) | 1037 | FLUX Kommunity 1.0 | 16 |
-| [Ming-Image 0.1 Design](https://huggingface.co/inclusionAI/Ming-Image-0.1-Design) | 1002 | MIT | 12 |
 | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | 934 | Apache-2.0 | 9 |
 | [ERNIE-Image Turbo](https://huggingface.co/baidu/ERNIE-Image-Turbo) | 914 | Apache-2.0 | 8 |
 | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | 835 | Apache-2.0 | 4 |
@@ -29,10 +29,22 @@ through all of them: `./imagegen batch simple_prompts.json -m all`.
 ## Memory
 
 The tiers are mflux's own: 4-bit from 16 GB, 6-bit from 24 GB, 8-bit from 36 GB, full precision from 64 GB. Ming-Image
-stays at 8-bit on 64 GB, because its full version is 47.1 GB.
+0.2 has no ready-made mflux weights: the originals (50 GB on disk) are made smaller as they load, to 8-bit with a 5-bit
+text encoder. Below 48 GB the ready-made 0.1 is used.
 
 **What 64 GB buys you:** full precision and room to spare, not a different default model. For FLUX 3 Image Klein, mflux's
 own measurement puts 8-bit close to full precision (44.5 dB), so expect small differences.
+
+Measured by this project on a 64 GB Mac, at about one megapixel:
+
+| Model | Peak memory | Seconds per picture | Seen in the pictures |
+| --- | --- | --- | --- |
+| FLUX.2 klein 4B, full | 16.7 GB | 32 | Misspelled a menu, dropped a speech bubble |
+| Z-Image Turbo, full | 22.2 GB | 87 | Words correct in a menu, a poster and a four-panel comic |
+| Ming-Image 0.2, 8-bit | 23.7 GB first picture, 30.4 GB after | 290-400 on a busy machine | Words correct; one square prompt came out as two stacked pictures |
+
+All four, ERNIE-Image included, drew two apples when asked for three. On M1 and M2 chips klein runs in half precision,
+which was about 10% faster.
 
 Measurements published by the mflux project, not by this one:
 
@@ -49,7 +61,7 @@ Weights come from [mflux-community](https://huggingface.co/mflux-community) (Mac
 
 | Model | Reason |
 | --- | --- |
-| Ming-Image 0.2 Design | Ranked first on that board (1094), but mflux 0.25.0 names only 0.1 |
+| MiniMax H3 Image | Ranked second (1064), but a 204 GB download with its own licence |
 | Qwen-Image 2.1, Fibo 2, Ideogram 4 | Non-commercial or research-only licences |
 | Krea 2 Turbo | Asks for an account and its own licence |
 | Qwen-Image 2512 | Apache-2.0, but far larger and slower; it needed 77.7 GB in the Mac test above |
