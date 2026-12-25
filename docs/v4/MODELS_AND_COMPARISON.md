@@ -1,3 +1,5 @@
+> Version 4 (October 2025), kept for its side-by-side samples and timings. For the current version, see the [README](../../README.md).
+
 # 🎨 Models & Visual Comparison
 
 > **Complete model reference with visual quality comparisons**
@@ -150,21 +152,21 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **FLUX.1-schnell**
-<a href="assets/flux-schnell/sunset_mountain_square.png"><img src="assets/flux-schnell/sunset_mountain_square.png" width="280"/></a>
+<a href="assets/flux-schnell/sunset_mountain_square.png"><img src="../../assets/flux-schnell/sunset_mountain_square.png" width="280"/></a>
 *Highest quality, 4-step generation*
 
 </td>
 <td width="33%" align="center">
 
 **Realistic Vision v5.1**
-<a href="assets/realistic-vision-v5.1/sunset_mountain_square.png"><img src="assets/realistic-vision-v5.1/sunset_mountain_square.png" width="280"/></a>
+<a href="assets/realistic-vision-v5.1/sunset_mountain_square.png"><img src="../../assets/realistic-vision-v5.1/sunset_mountain_square.png" width="280"/></a>
 *Photorealistic output*
 
 </td>
 <td width="33%" align="center">
 
 **DreamShaper v8**
-<a href="assets/dreamshaper-v8/sunset_mountain_square.png"><img src="assets/dreamshaper-v8/sunset_mountain_square.png" width="280"/></a>
+<a href="assets/dreamshaper-v8/sunset_mountain_square.png"><img src="../../assets/dreamshaper-v8/sunset_mountain_square.png" width="280"/></a>
 *Artistic versatility*
 
 </td>
@@ -173,21 +175,21 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **Counterfeit v2.5**
-<a href="assets/counterfeit-v2.5/sunset_mountain_square.png"><img src="assets/counterfeit-v2.5/sunset_mountain_square.png" width="280"/></a>
+<a href="assets/counterfeit-v2.5/sunset_mountain_square.png"><img src="../../assets/counterfeit-v2.5/sunset_mountain_square.png" width="280"/></a>
 *Fine photorealistic details*
 
 </td>
 <td width="33%" align="center">
 
 **Playground v2.5**
-<a href="assets/playground-v2.5/sunset_mountain_square.png"><img src="assets/playground-v2.5/sunset_mountain_square.png" width="280"/></a>
+<a href="assets/playground-v2.5/sunset_mountain_square.png"><img src="../../assets/playground-v2.5/sunset_mountain_square.png" width="280"/></a>
 *Aesthetic-focused*
 
 </td>
 <td width="33%" align="center">
 
 **SDXL Base 1.0**
-<a href="assets/sdxl-base-1.0/sunset_mountain_square.png"><img src="assets/sdxl-base-1.0/sunset_mountain_square.png" width="280"/></a>
+<a href="assets/sdxl-base-1.0/sunset_mountain_square.png"><img src="../../assets/sdxl-base-1.0/sunset_mountain_square.png" width="280"/></a>
 *High-quality SDXL*
 
 </td>
@@ -196,7 +198,7 @@ This image generation tool goes far beyond simple single-image generation:
 <td colspan="3" align="center">
 
 **SD v1.5**
-<a href="assets/sd-v1.5/sunset_mountain_square.png"><img src="assets/sd-v1.5/sunset_mountain_square.png" width="280"/></a>
+<a href="assets/sd-v1.5/sunset_mountain_square.png"><img src="../../assets/sd-v1.5/sunset_mountain_square.png" width="280"/></a>
 *Fast baseline model*
 
 </td>
@@ -212,19 +214,19 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **FLUX.1-schnell**
-<a href="assets/flux-schnell/forest_path_portrait.png"><img src="assets/flux-schnell/forest_path_portrait.png" width="180"/></a>
+<a href="assets/flux-schnell/forest_path_portrait.png"><img src="../../assets/flux-schnell/forest_path_portrait.png" width="180"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **Realistic Vision v5.1**
-<a href="assets/realistic-vision-v5.1/forest_path_portrait.png"><img src="assets/realistic-vision-v5.1/forest_path_portrait.png" width="180"/></a>
+<a href="assets/realistic-vision-v5.1/forest_path_portrait.png"><img src="../../assets/realistic-vision-v5.1/forest_path_portrait.png" width="180"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **DreamShaper v8**
-<a href="assets/dreamshaper-v8/forest_path_portrait.png"><img src="assets/dreamshaper-v8/forest_path_portrait.png" width="180"/></a>
+<a href="assets/dreamshaper-v8/forest_path_portrait.png"><img src="../../assets/dreamshaper-v8/forest_path_portrait.png" width="180"/></a>
 
 </td>
 </tr>
@@ -232,19 +234,19 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **Counterfeit v2.5**
-<a href="assets/counterfeit-v2.5/forest_path_portrait.png"><img src="assets/counterfeit-v2.5/forest_path_portrait.png" width="180"/></a>
+<a href="assets/counterfeit-v2.5/forest_path_portrait.png"><img src="../../assets/counterfeit-v2.5/forest_path_portrait.png" width="180"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **Playground v2.5**
-<a href="assets/playground-v2.5/forest_path_portrait.png"><img src="assets/playground-v2.5/forest_path_portrait.png" width="180"/></a>
+<a href="assets/playground-v2.5/forest_path_portrait.png"><img src="../../assets/playground-v2.5/forest_path_portrait.png" width="180"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **SDXL Base 1.0**
-<a href="assets/sdxl-base-1.0/forest_path_portrait.png"><img src="assets/sdxl-base-1.0/forest_path_portrait.png" width="180"/></a>
+<a href="assets/sdxl-base-1.0/forest_path_portrait.png"><img src="../../assets/sdxl-base-1.0/forest_path_portrait.png" width="180"/></a>
 
 </td>
 </tr>
@@ -252,7 +254,7 @@ This image generation tool goes far beyond simple single-image generation:
 <td colspan="3" align="center">
 
 **SD v1.5**
-<a href="assets/sd-v1.5/forest_path_portrait.png"><img src="assets/sd-v1.5/forest_path_portrait.png" width="180"/></a>
+<a href="assets/sd-v1.5/forest_path_portrait.png"><img src="../../assets/sd-v1.5/forest_path_portrait.png" width="180"/></a>
 
 </td>
 </tr>
@@ -267,19 +269,19 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **FLUX.1-schnell**
-<a href="assets/flux-schnell/ocean_waves_landscape.png"><img src="assets/flux-schnell/ocean_waves_landscape.png" width="280"/></a>
+<a href="assets/flux-schnell/ocean_waves_landscape.png"><img src="../../assets/flux-schnell/ocean_waves_landscape.png" width="280"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **Realistic Vision v5.1**
-<a href="assets/realistic-vision-v5.1/ocean_waves_landscape.png"><img src="assets/realistic-vision-v5.1/ocean_waves_landscape.png" width="280"/></a>
+<a href="assets/realistic-vision-v5.1/ocean_waves_landscape.png"><img src="../../assets/realistic-vision-v5.1/ocean_waves_landscape.png" width="280"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **DreamShaper v8**
-<a href="assets/dreamshaper-v8/ocean_waves_landscape.png"><img src="assets/dreamshaper-v8/ocean_waves_landscape.png" width="280"/></a>
+<a href="assets/dreamshaper-v8/ocean_waves_landscape.png"><img src="../../assets/dreamshaper-v8/ocean_waves_landscape.png" width="280"/></a>
 
 </td>
 </tr>
@@ -287,19 +289,19 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **Counterfeit v2.5**
-<a href="assets/counterfeit-v2.5/ocean_waves_landscape.png"><img src="assets/counterfeit-v2.5/ocean_waves_landscape.png" width="280"/></a>
+<a href="assets/counterfeit-v2.5/ocean_waves_landscape.png"><img src="../../assets/counterfeit-v2.5/ocean_waves_landscape.png" width="280"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **Playground v2.5**
-<a href="assets/playground-v2.5/ocean_waves_landscape.png"><img src="assets/playground-v2.5/ocean_waves_landscape.png" width="280"/></a>
+<a href="assets/playground-v2.5/ocean_waves_landscape.png"><img src="../../assets/playground-v2.5/ocean_waves_landscape.png" width="280"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **SDXL Base 1.0**
-<a href="assets/sdxl-base-1.0/ocean_waves_landscape.png"><img src="assets/sdxl-base-1.0/ocean_waves_landscape.png" width="280"/></a>
+<a href="assets/sdxl-base-1.0/ocean_waves_landscape.png"><img src="../../assets/sdxl-base-1.0/ocean_waves_landscape.png" width="280"/></a>
 
 </td>
 </tr>
@@ -307,7 +309,7 @@ This image generation tool goes far beyond simple single-image generation:
 <td colspan="3" align="center">
 
 **SD v1.5**
-<a href="assets/sd-v1.5/ocean_waves_landscape.png"><img src="assets/sd-v1.5/ocean_waves_landscape.png" width="280"/></a>
+<a href="assets/sd-v1.5/ocean_waves_landscape.png"><img src="../../assets/sd-v1.5/ocean_waves_landscape.png" width="280"/></a>
 
 </td>
 </tr>
@@ -322,19 +324,19 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **FLUX.1-schnell**
-<a href="assets/flux-schnell/city_skyline_portrait_wide.png"><img src="assets/flux-schnell/city_skyline_portrait_wide.png" width="200"/></a>
+<a href="assets/flux-schnell/city_skyline_portrait_wide.png"><img src="../../assets/flux-schnell/city_skyline_portrait_wide.png" width="200"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **Realistic Vision v5.1**
-<a href="assets/realistic-vision-v5.1/city_skyline_portrait_wide.png"><img src="assets/realistic-vision-v5.1/city_skyline_portrait_wide.png" width="200"/></a>
+<a href="assets/realistic-vision-v5.1/city_skyline_portrait_wide.png"><img src="../../assets/realistic-vision-v5.1/city_skyline_portrait_wide.png" width="200"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **DreamShaper v8**
-<a href="assets/dreamshaper-v8/city_skyline_portrait_wide.png"><img src="assets/dreamshaper-v8/city_skyline_portrait_wide.png" width="200"/></a>
+<a href="assets/dreamshaper-v8/city_skyline_portrait_wide.png"><img src="../../assets/dreamshaper-v8/city_skyline_portrait_wide.png" width="200"/></a>
 
 </td>
 </tr>
@@ -342,19 +344,19 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **Counterfeit v2.5**
-<a href="assets/counterfeit-v2.5/city_skyline_portrait_wide.png"><img src="assets/counterfeit-v2.5/city_skyline_portrait_wide.png" width="200"/></a>
+<a href="assets/counterfeit-v2.5/city_skyline_portrait_wide.png"><img src="../../assets/counterfeit-v2.5/city_skyline_portrait_wide.png" width="200"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **Playground v2.5**
-<a href="assets/playground-v2.5/city_skyline_portrait_wide.png"><img src="assets/playground-v2.5/city_skyline_portrait_wide.png" width="200"/></a>
+<a href="assets/playground-v2.5/city_skyline_portrait_wide.png"><img src="../../assets/playground-v2.5/city_skyline_portrait_wide.png" width="200"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **SDXL Base 1.0**
-<a href="assets/sdxl-base-1.0/city_skyline_portrait_wide.png"><img src="assets/sdxl-base-1.0/city_skyline_portrait_wide.png" width="200"/></a>
+<a href="assets/sdxl-base-1.0/city_skyline_portrait_wide.png"><img src="../../assets/sdxl-base-1.0/city_skyline_portrait_wide.png" width="200"/></a>
 
 </td>
 </tr>
@@ -362,7 +364,7 @@ This image generation tool goes far beyond simple single-image generation:
 <td colspan="3" align="center">
 
 **SD v1.5**
-<a href="assets/sd-v1.5/city_skyline_portrait_wide.png"><img src="assets/sd-v1.5/city_skyline_portrait_wide.png" width="200"/></a>
+<a href="assets/sd-v1.5/city_skyline_portrait_wide.png"><img src="../../assets/sd-v1.5/city_skyline_portrait_wide.png" width="200"/></a>
 
 </td>
 </tr>
@@ -377,19 +379,19 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **FLUX.1-schnell**
-<a href="assets/flux-schnell/flower_garden_cinematic.png"><img src="assets/flux-schnell/flower_garden_cinematic.png" width="280"/></a>
+<a href="assets/flux-schnell/flower_garden_cinematic.png"><img src="../../assets/flux-schnell/flower_garden_cinematic.png" width="280"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **Realistic Vision v5.1**
-<a href="assets/realistic-vision-v5.1/flower_garden_cinematic.png"><img src="assets/realistic-vision-v5.1/flower_garden_cinematic.png" width="280"/></a>
+<a href="assets/realistic-vision-v5.1/flower_garden_cinematic.png"><img src="../../assets/realistic-vision-v5.1/flower_garden_cinematic.png" width="280"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **DreamShaper v8**
-<a href="assets/dreamshaper-v8/flower_garden_cinematic.png"><img src="assets/dreamshaper-v8/flower_garden_cinematic.png" width="280"/></a>
+<a href="assets/dreamshaper-v8/flower_garden_cinematic.png"><img src="../../assets/dreamshaper-v8/flower_garden_cinematic.png" width="280"/></a>
 
 </td>
 </tr>
@@ -397,19 +399,19 @@ This image generation tool goes far beyond simple single-image generation:
 <td width="33%" align="center">
 
 **Counterfeit v2.5**
-<a href="assets/counterfeit-v2.5/flower_garden_cinematic.png"><img src="assets/counterfeit-v2.5/flower_garden_cinematic.png" width="280"/></a>
+<a href="assets/counterfeit-v2.5/flower_garden_cinematic.png"><img src="../../assets/counterfeit-v2.5/flower_garden_cinematic.png" width="280"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **Playground v2.5**
-<a href="assets/playground-v2.5/flower_garden_cinematic.png"><img src="assets/playground-v2.5/flower_garden_cinematic.png" width="280"/></a>
+<a href="assets/playground-v2.5/flower_garden_cinematic.png"><img src="../../assets/playground-v2.5/flower_garden_cinematic.png" width="280"/></a>
 
 </td>
 <td width="33%" align="center">
 
 **SDXL Base 1.0**
-<a href="assets/sdxl-base-1.0/flower_garden_cinematic.png"><img src="assets/sdxl-base-1.0/flower_garden_cinematic.png" width="280"/></a>
+<a href="assets/sdxl-base-1.0/flower_garden_cinematic.png"><img src="../../assets/sdxl-base-1.0/flower_garden_cinematic.png" width="280"/></a>
 
 </td>
 </tr>
@@ -417,7 +419,7 @@ This image generation tool goes far beyond simple single-image generation:
 <td colspan="3" align="center">
 
 **SD v1.5**
-<a href="assets/sd-v1.5/flower_garden_cinematic.png"><img src="assets/sd-v1.5/flower_garden_cinematic.png" width="280"/></a>
+<a href="assets/sd-v1.5/flower_garden_cinematic.png"><img src="../../assets/sd-v1.5/flower_garden_cinematic.png" width="280"/></a>
 
 </td>
 </tr>

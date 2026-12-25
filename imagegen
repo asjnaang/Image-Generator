@@ -1,0 +1,24 @@
+#!/bin/sh
+# Runs the studio. The first run sets it up: Python and the libraries, at the versions in uv.lock, inside this folder.
+set -eu
+UV_VERSION=0.14.0
+
+# Follow links, so the command also works from ~/bin or /usr/local/bin
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+here=$(cd "$(dirname "$self")" && pwd)
+
+[ -d "$here/.venv" ] || echo "Setting up (once)..." >&2
+uv=$(command -v uv || true)
+if [ -z "$uv" ]; then
+  uv=$here/.uv/bin/uv
+  if [ ! -x "$uv" ]; then
+    command -v python3 >/dev/null || { echo "Install uv first: https://docs.astral.sh/uv/getting-started/installation/" >&2; exit 1; }
+    python3 -m venv "$here/.uv"
+    "$here/.uv/bin/python" -m pip install --quiet --disable-pip-version-check "uv==$UV_VERSION"
+  fi
+fi
+exec "$uv" run --quiet --frozen --project "$here" imagegen "$@"

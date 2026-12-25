@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image studio</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --line: #8884; --soft: #8882; --accent: #3b6fe0; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 1100px; padding: 24px; }
+  h1 { font-size: 20px; margin: 0 0 16px; }
+  textarea { width: 100%; min-height: 96px; font: inherit; padding: 12px; border: 1px solid var(--line);
+    border-radius: 10px; resize: vertical; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0; }
+  label { font-size: 13px; display: grid; gap: 4px; }
+  select, input, button { font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  input { width: 130px; }
+  button { cursor: pointer; }
+  #go { background: var(--accent); border-color: var(--accent); color: #fff; min-width: 120px; }
+  :disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #about { font-size: 14px; margin: 0; opacity: .8; }
+  #status { min-height: 52px; margin: 12px 0; }
+  progress { width: 100%; height: 8px; accent-color: var(--accent); }
+  .bad { color: light-dark(#c33, #ff8080); white-space: pre-wrap; }
+  #pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  figure { margin: 0; background: var(--soft); border-radius: 10px; overflow: hidden; }
+  figure img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+  figcaption { font-size: 13px; padding: 8px 12px 12px; }
+  figcaption p { margin: 0 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; }
+  figcaption button { font-size: 13px; padding: 4px 10px; }
+</style>
+
+<h1>Image studio</h1>
+<form id="form">
+  <label>What do you want to see?
+    <textarea id="prompt" required placeholder="A red fox in fresh snow at sunrise, soft light, photo"></textarea>
+  </label>
+  <div class="row">
+    <label>Model <select id="model"></select></label>
+    <label>Shape <select id="shape"></select></label>
+    <label>Pictures <select id="count"><option>1<option>2<option>4<option>8</select></label>
+    <label>Seed <input id="seed" type="number" min="0" max="4294967287" step="1" placeholder="random"></label>
+    <button id="go">Make</button>
+    <button id="stop" type="button" hidden>Stop</button>
+  </div>
+  <p id="about"></p>
+</form>
+<div id="status" role="status"></div>
+<div id="pictures"></div>
+
+<script type="module">
+  const $ = id => document.getElementById(id);
+  const node = (tag, props = {}, ...children) => {
+    const made = Object.assign(document.createElement(tag), props);
+    made.append(...children);
+    return made;
+  };
+  const get = async path => (await fetch(path)).json();
+  const post = (path, body = {}) =>
+    fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+  let models = [], busy = false, problem = "";
+
+  async function loadModels() {
+    const chosen = $("model").value, data = await get("/api/models");
+    models = data.models;
+    $("model").replaceChildren(...models.map(m => node("option", { value: m.key, textContent: m.name })));
+    $("model").value = chosen || models.find(m => m.default)?.key || models[0]?.key;
+    if (!$("shape").options.length)
+      $("shape").replaceChildren(...data.shapes.map(s =>
+        node("option", { value: s, textContent: (s[0].toUpperCase() + s.slice(1)).replace("_", " ") })));
+    about();
+  }
+
+  function about() {
+    const m = models.find(m => m.key === $("model").value);
+    $("about").textContent = m
+      ? `${m.about}.` + (m.ready ? "" : ` The first picture downloads ${m.download_gb} GB, once.`)
+      : "No model fits this machine.";
+    $("go").disabled = busy || !m;
+  }
+
+  async function loadPictures() {
+    $("pictures").replaceChildren(...(await get("/api/pictures")).map(({ file, recipe, shape }) => {
+      const link = "/pictures/" + file.split("/").map(encodeURIComponent).join("/");
+      const words = recipe?.prompt ?? file;
+      const caption = node("figcaption", {}, node("p", { textContent: words, title: words }));
+      if (recipe) {
+        caption.append(node("button", { type: "button", textContent: "Use these settings", onclick() {
+          $("prompt").value = recipe.prompt;
+          $("seed").value = recipe.seed;
+          if (shape) $("shape").value = shape;
+          if (models.some(m => m.key === recipe.model)) $("model").value = recipe.model;
+          about();
+          $("prompt").focus();
+        } }));
+      }
+      return node("figure", {},
+        node("a", { href: link, target: "_blank" }, node("img", { src: link, alt: words, loading: "lazy" })), caption);
+    }));
+  }
+
+  function show(state) {
+    const bar = (words, value, max) =>
+      [node("div", { textContent: words }), node("progress", value == null ? {} : { value, max })];
+    const which = state.count > 1 ? `Picture ${state.number} of ${state.count}` : "Your picture";
+    const views = {
+      idle: () => [],
+      failed: () => [node("div", { className: "bad", textContent: state.error })],
+      starting: () => bar("Starting"),
+      downloading: () => bar(`Downloading ${state.model}: ${state.got_gb} of ${state.total_gb} GB. This happens once.`,
+        state.got_gb, state.total_gb),
+      loading: () => bar(`Loading ${state.model}`),
+      drawing: () => bar(`${which}: step ${state.step} of ${state.steps}`, state.step, state.steps),
+    };
+    $("status").replaceChildren(...(problem
+      ? [node("div", { className: "bad", textContent: problem })] : views[state.phase]()));
+  }
+
+  async function watch() {
+    let last = "";
+    for (;;) {
+      try {
+        const state = await get("/api/state");
+        const nowBusy = !["idle", "failed"].includes(state.phase);
+        if (nowBusy) problem = "";
+        if (busy && !nowBusy) await loadModels();
+        const mark = `${state.phase}${state.number}`;
+        if (mark !== last) await loadPictures();
+        last = mark;
+        busy = nowBusy;
+        $("stop").hidden = !busy || state.phase === "downloading";
+        about();
+        show(state);
+      } catch {
+        $("status").textContent = "The studio is closed. Start it again with: imagegen ui";
+      }
+      await new Promise(done => setTimeout(done, busy ? 500 : 1500));
+    }
+  }
+
+  $("form").onsubmit = async event => {
+    event.preventDefault();
+    $("go").disabled = true;
+    const seed = $("seed").value;
+    const answer = await post("/api/make", {
+      prompt: $("prompt").value, model: $("model").value, shape: $("shape").value,
+      count: Number($("count").value), seed: seed === "" ? null : Number(seed),
+    });
+    problem = answer.ok ? "" : (await answer.json()).error;
+    if (answer.ok) busy = true;
+    show({ phase: answer.ok ? "starting" : "idle" });
+    about();
+  };
+  $("prompt").onkeydown = event => {
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) $("form").requestSubmit();
+  };
+  $("stop").onclick = () => post("/api/stop");
+  $("model").onchange = about;
+
+  await loadModels();
+  watch();
+</script>
+</html>
