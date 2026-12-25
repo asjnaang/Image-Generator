@@ -93,7 +93,13 @@ class Desk:
 
         studio = Studio(
             self.machine,
-            Events(model=on_model, loading=lambda m: self._set(phase="loading"), start=on_start, step=self._step),
+            Events(
+                model=on_model,
+                shrinking=lambda m, w: self._set(phase="loading"),
+                loading=lambda m: self._set(phase="loading"),
+                start=on_start,
+                step=self._step,
+            ),
         )
         while True:
             model, jobs = self._orders.get()

@@ -20,7 +20,11 @@ class Weights:
     download_gb: float
     needs_gb: int
     skip: tuple[str, ...] = ()  # files in the repo that no picture needs
-    mflux_options: dict[str, object] = field(default_factory=dict)  # on top of the model's own
+    # For originals that only run after being made smaller: do that once, keep the result under this name and size,
+    # and load it from then on. `shrink_options` are what mflux needs to make it.
+    kept_as: str = ""
+    kept_gb: float = 0
+    shrink_options: dict[str, object] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -102,14 +106,16 @@ MODELS: dict[str, Model] = {
             mflux_config="ming_image_design",
             weights={
                 **_tiers("ming-image-0-1", {"q6": (19.4, 32)}),
-                # Version 0.2 has no ready-made weights for mflux, so it is made smaller each time it loads. The
+                # Version 0.2 has no ready-made weights for mflux, so a smaller copy is made after the download. The
                 # picture half at 8-bit and the text half at 5-bit are what mflux found to match the original.
                 "q8": Weights(
                     "inclusionAI/Ming-Image-0.2-Design",
                     50.0,
-                    48,  # a batch peaks at 30 GB
+                    48,  # peaks at 22 GB; not tried on a 36 GB Mac
                     skip=("assets/*",),
-                    mflux_options={"quantize": 8, "text_encoder_quantize": 5},
+                    kept_as="Ming-Image-0.2-Design-q8-text-q5",
+                    kept_gb=19.3,
+                    shrink_options={"quantize": 8, "text_encoder_quantize": 5},
                 ),
             },
             # Frees the 16B text encoder once the prompt is read, so both halves are never in memory together

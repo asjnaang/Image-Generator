@@ -33,10 +33,21 @@ class Events:
     """What a front end hears about. Every hook is optional."""
 
     model: Callable[[Model, str, catalog.Weights, bool], None] = lambda model, level, w, download: None
+    shrinking: Callable[[Model, catalog.Weights], None] = lambda model, w: None
     loading: Callable[[Model], None] = lambda model: None
     start: Callable[[Model, Job, int, int], None] = lambda model, job, number, count: None
     step: Callable[[int, int], None] = lambda step, steps: None
     done: Callable[[Picture], None] = lambda picture: None
+
+
+def prepare(model: Model, source: catalog.Weights, engine: str, events: Events, refresh: bool = False) -> Path:
+    """The folder to load from: downloaded, and made smaller once where the catalog asks for that."""
+    folder = weights.ensure(source, model.name, engine, refresh=refresh)
+    if source.kept_as and not weights.kept(source):
+        events.shrinking(model, source)
+        return weights.keep_smaller(source, model.name, lambda to: engines.save_smaller(model, source, folder, to))
+    weights.drop_original(source)  # still there if the last run was cut off just before this
+    return folder
 
 
 @dataclass
@@ -58,9 +69,9 @@ class Studio:
             raise ImagegenError(f"{model.terms}\nTo agree and download it: imagegen download {model.key}")
         self.close()  # before loading the next one: two models at once may not fit
         self.events.model(model, level, source, missing)
-        folder = weights.ensure(source, model.name, self.machine.engine)
+        folder = prepare(model, source, self.machine.engine, self.events)
         self.events.loading(model)
-        self._engine, self._key = engines.create(self.machine.engine, model, source, folder), (model.key, level)
+        self._engine, self._key = engines.create(self.machine.engine, model, folder), (model.key, level)
         return self._engine, level
 
     def close(self) -> None:

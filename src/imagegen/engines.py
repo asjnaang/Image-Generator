@@ -28,14 +28,23 @@ class Engine(Protocol):
     def close(self) -> None: ...
 
 
-def create(engine: str, model: Model, source: Weights, folder: Path) -> Engine:
+def create(engine: str, model: Model, folder: Path) -> Engine:
     if engine == "mflux":
-        return MfluxEngine(model, folder, mflux_options(model, source))
+        return MfluxEngine(model, folder, mflux_options(model))
     return DiffusersEngine(model, folder)
 
 
-def mflux_options(model: Model, source: Weights) -> dict[str, object]:
-    options = {**model.mflux_options, **source.mflux_options}
+def save_smaller(model: Model, source: Weights, original: Path, to: Path) -> None:
+    """Write the smaller weights that `source` asks for. mflux reads their precision back from the files."""
+    engine = MfluxEngine(model, original, {**model.mflux_options, **source.shrink_options})
+    try:
+        engine.save(to)
+    finally:
+        engine.close()
+
+
+def mflux_options(model: Model) -> dict[str, object]:
+    options = dict(model.mflux_options)
     if model.half_precision and hardware.chip().startswith(("Apple M1", "Apple M2")):
         import mlx.core as mx
 
@@ -76,6 +85,9 @@ class MfluxEngine:
         except StopImageGenerationException:
             raise Cancelled from None
         return flatten(result.image)
+
+    def save(self, folder: Path) -> None:
+        self._model.save_model(str(folder))
 
     def close(self) -> None:
         import mlx.core as mx

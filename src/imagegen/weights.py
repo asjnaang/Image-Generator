@@ -6,7 +6,7 @@ import os
 import shutil
 import signal
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -17,6 +17,9 @@ GB = 1000**3
 # Written into the downloaded folder once every file has arrived. The Hugging Face cache makes that folder at the
 # first file, so the folder alone doesn't show that a download finished. Deleting the weights deletes the note too.
 DONE = ".imagegen-complete"
+# Written next to a download that this tool started. Only those originals are deleted once a smaller copy is kept;
+# any other was put there for another tool.
+OURS = ".imagegen-download"
 
 
 def _hub_folder(repo: str) -> Path:
@@ -25,8 +28,21 @@ def _hub_folder(repo: str) -> Path:
     return Path(HF_HUB_CACHE) / f"models--{repo.replace('/', '--')}"
 
 
+def kept(weights: Weights) -> Path | None:
+    """The smaller copy, when these weights have one and it is whole."""
+    folder = _kept_folder(weights)
+    return folder if weights.kept_as and (folder / DONE).is_file() else None
+
+
+def _kept_folder(weights: Weights) -> Path:
+    # Laid out like a download, so that `hf cache` lists and deletes it like one
+    return _hub_folder(f"imagegen/{weights.kept_as}") / "snapshots" / "1"
+
+
 def local(weights: Weights) -> Path | None:
-    """The finished download, without using the network, or None."""
+    """What is ready to use without the network: the smaller copy, the finished download, or None."""
+    if folder := kept(weights):
+        return folder
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import LocalEntryNotFoundError
 
@@ -52,10 +68,14 @@ def downloaded_bytes(repo: str) -> int:
 
 def ensure(weights: Weights, name: str, engine: str, refresh: bool = False) -> Path:
     """The folder with the weights, downloading or resuming when needed."""
-    folder = None if refresh else local(weights)
+    folder = kept(weights) or (None if refresh else local(weights))
     if folder:
         return folder
     _check_room(weights, name)
+    repo = _hub_folder(weights.repo)
+    if weights.kept_as and not repo.exists():
+        repo.mkdir(parents=True)
+        (repo / OURS).touch()
     from httpx import HTTPError  # what a dropped connection raises
     from huggingface_hub.errors import GatedRepoError, HfHubHTTPError, LocalEntryNotFoundError
 
@@ -74,6 +94,51 @@ def ensure(weights: Weights, name: str, engine: str, refresh: bool = False) -> P
         ) from None
     (folder / DONE).touch()
     return folder
+
+
+def keep_smaller(weights: Weights, name: str, save: Callable[[Path], None]) -> Path:
+    """Have `save` write the smaller copy, then delete the original if this tool downloaded it."""
+    folder = _kept_folder(weights)
+    part = folder.with_name("1.part")
+    if part.exists():  # an earlier try was stopped
+        shutil.rmtree(part)
+    free = shutil.disk_usage(_on_disk(folder)).free / GB
+    if weights.kept_gb + 2 > free:
+        raise ImagegenError(
+            f"{name} needs {weights.kept_gb:.0f} GB more on the disk for its smaller copy and {free:.0f} GB is free."
+        )
+    part.mkdir(parents=True)
+    try:
+        save(part)
+        (part / DONE).touch()
+        refs = folder.parent.parent / "refs"
+        refs.mkdir(exist_ok=True)
+        (refs / "main").write_text(folder.name)  # without it, `hf cache prune` would take the copy for a leftover
+        if folder.exists():  # damaged: it had no DONE note
+            shutil.rmtree(folder)
+        part.rename(folder)
+    except BaseException:
+        shutil.rmtree(part, ignore_errors=True)
+        raise
+    drop_original(weights)
+    return folder
+
+
+def drop_original(weights: Weights) -> None:
+    """Delete the original behind a smaller copy, but only one that this tool downloaded."""
+    repo = _hub_folder(weights.repo).resolve()  # the cache folder can be a link, and the library follows it
+    if not kept(weights) or not (repo / OURS).is_file():
+        return
+    from huggingface_hub import scan_cache_dir
+
+    # The library's own delete, because the cache can share one file between several models
+    cache = scan_cache_dir(repo.parent)
+    revisions = [r.commit_hash for found in cache.repos if found.repo_path == repo for r in found.revisions]
+    cache.delete_revisions(*revisions).execute()
+
+
+def _on_disk(folder: Path) -> Path:
+    return next(p for p in (folder, *folder.parents) if p.exists())
 
 
 def abort() -> None:
@@ -111,9 +176,8 @@ def _fetch(weights: Weights, engine: str) -> str:
 
 
 def _check_room(weights: Weights, name: str) -> None:
-    folder = _hub_folder(weights.repo)
-    disk = next(p for p in (folder, *folder.parents) if p.exists())
-    missing = weights.download_gb - downloaded_bytes(weights.repo) / GB
+    disk = _on_disk(_hub_folder(weights.repo))
+    missing = weights.download_gb - downloaded_bytes(weights.repo) / GB + weights.kept_gb
     free = shutil.disk_usage(disk).free / GB
     if missing + 2 > free:
         raise ImagegenError(

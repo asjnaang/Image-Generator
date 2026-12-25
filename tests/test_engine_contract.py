@@ -20,8 +20,11 @@ def test_mflux(model):
     cls = getattr(importlib.import_module(module), name)
     assert getattr(config, model.mflux_config)().model_name
     for source in model.weights.values():
-        options = {**model.mflux_options, **source.mflux_options}
+        options = {**model.mflux_options, **source.shrink_options}
         inspect.signature(cls.__init__).bind(None, model_config=1, model_path="x", **options)
+        assert bool(source.kept_as) == bool(source.shrink_options) == bool(source.kept_gb)
+        if source.kept_as:
+            inspect.signature(cls.save_model).bind(None, "x")
     inspect.signature(cls.generate_image).bind(None, seed=1, prompt="x", num_inference_steps=1, width=1, height=1)
 
 
@@ -50,8 +53,7 @@ def test_half_precision_only_where_it_is_faster(monkeypatch, chip, half):
         offered = "compute_precision" in inspect.signature(cls.__init__).parameters
         assert offered or not model.half_precision
         extra = {"compute_precision": mx.float16} if half and model.half_precision else {}
-        for source in model.weights.values():
-            assert mflux_options(model, source) == {**model.mflux_options, **source.mflux_options, **extra}
+        assert mflux_options(model) == {**model.mflux_options, **extra}
 
 
 def test_ctrl_c_in_mflux_stops_the_run():

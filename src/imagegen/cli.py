@@ -13,7 +13,7 @@ from pathlib import Path
 from imagegen import __version__, catalog, hardware, prompts, weights
 from imagegen.catalog import LEVELS, Model
 from imagegen.errors import Cancelled, ImagegenError
-from imagegen.runner import Events, Picture, Studio, compare_page
+from imagegen.runner import Events, Picture, Studio, compare_page, prepare
 
 COMMANDS = ("make", "batch", "ui", "models", "download")
 HELP = """\
@@ -191,7 +191,7 @@ def _download(args: argparse.Namespace) -> int:
     for model in models:
         level, source = catalog.choose(model, machine.ram_gb, machine.engine, args.precision)
         print(f"{model.name}, {level}, {source.download_gb:g} GB")
-        folder = weights.ensure(source, model.name, machine.engine, refresh=True)
+        folder = prepare(model, source, machine.engine, studio.events, refresh=True)
         print(f"Ready: {folder}")
     return 0
 
@@ -230,6 +230,9 @@ def _studio() -> Studio:
         hardware.detect(),
         Events(
             model=on_model,
+            shrinking=lambda model, source: print(
+                f"Saving a smaller copy, {source.kept_gb:g} GB. This happens once.", flush=True
+            ),
             loading=lambda model: print("Loading..."),
             start=lambda model, job, number, count: print(
                 f"[{number}/{count}] {job.width}x{job.height}, seed {job.seed}: {job.prompt[:70]}", flush=True

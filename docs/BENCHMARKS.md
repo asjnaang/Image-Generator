@@ -7,7 +7,7 @@ Tested on 2026-12-24 with a 64 GB Apple Silicon Mac. Reasons, licences and sourc
 | Level | Model | Time per picture | Peak memory | Verdict |
 | --- | --- | --- | --- | --- |
 | `balanced` (default) | Z-Image Turbo, full | 87 s quiet, 2-4 min busy | 22 GB | Use for nearly everything. Correct words, best at following the comic story |
-| `best` | Ming-Image 0.2, made smaller while loading | 5-7 min busy, quiet not measured | 24 GB, 30 GB in a batch | Best-looking posters and scenes |
+| `best` | Ming-Image 0.2, smaller copy | 2.5-3 min quiet, 5-7 min busy | 22 GB | Best-looking posters and scenes |
 | `draft` | FLUX.2 klein 4B, full | 32 s quiet, 40-75 s busy | 17 GB | Lovely photos, but misspells and leaves things out |
 | none, extra | ERNIE-Image Turbo, full | over 6 min busy | not measured | Good with words, but too slow to earn a level |
 
@@ -32,6 +32,8 @@ times are rough. The goal was to stay under about 35 GB, so that the machine sta
 
 - MLX keeps freed memory without a limit. Keeping 1 GB cut klein from 24.0 to 16.6 GB, no slower.
 - Half precision on M1 and M2 made klein about 10% faster and did nothing for Z-Image at full precision.
+- Saving Ming-Image's smaller weights once, instead of shrinking the original on every load, gave exactly the same
+  pictures (two compared, every pixel equal), 19.3 GB on disk instead of 50, and 22 GB at peak in a batch instead of 30.
 - Z-Image at 8-bit peaks at 11.6 GB. Its speed was never measured cleanly.
 
 ## Not tested

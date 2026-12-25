@@ -29,8 +29,8 @@ through all of them: `./imagegen batch simple_prompts.json -m all`.
 ## Memory
 
 The tiers are mflux's own: 4-bit from 16 GB, 6-bit from 24 GB, 8-bit from 36 GB, full precision from 64 GB. Ming-Image
-0.2 has no ready-made mflux weights: the originals (50 GB on disk) are made smaller as they load, to 8-bit with a 5-bit
-text encoder. Below 48 GB the ready-made 0.1 is used.
+0.2 has no ready-made mflux weights: the original (50 GB) is made smaller once after the download, to 8-bit with a 5-bit
+text encoder, and that 19.3 GB copy is kept in its place. Below 48 GB the ready-made 0.1 is used.
 
 **What 64 GB buys you:** full precision and room to spare, not a different default model. For FLUX 3 Image Klein, mflux's
 own measurement puts 8-bit close to full precision (44.5 dB), so expect small differences.
@@ -41,7 +41,7 @@ Measured by this project on a 64 GB Mac, at about one megapixel:
 | --- | --- | --- | --- |
 | FLUX.2 klein 4B, full | 16.7 GB | 32 | Misspelled a menu, dropped a speech bubble |
 | Z-Image Turbo, full | 22.2 GB | 87 | Words correct in a menu, a poster and a four-panel comic |
-| Ming-Image 0.2, 8-bit | 23.7 GB first picture, 30.4 GB after | 290-400 on a busy machine | Words correct; one square prompt came out as two stacked pictures |
+| Ming-Image 0.2, 8-bit | 22.3 GB | 154-184, or 290-400 on a busy machine | Words correct; one square prompt came out as two stacked pictures |
 
 All four, ERNIE-Image included, drew two apples when asked for three. On M1 and M2 chips klein runs in half precision,
 which was about 10% faster.
