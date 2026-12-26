@@ -3,19 +3,20 @@ name = "imagegen"
 version = "5.0.0"
 description = "Local image studio: prompts in, images out, on your own machine"
 readme = "README.md"
-requires-python = ">=3.11,<3.14"
+requires-python = ">=3.13,<3.14"
 license = "MIT"
 dependencies = [
   "httpx",
-  "huggingface-hub>=1.32,<2",
   "pillow>=13",
   # Apple Silicon: native MLX engine
   "mflux==0.25.0; sys_platform == 'darwin' and platform_machine == 'arm64'",
+  "huggingface-hub>=1.32,<2; sys_platform == 'darwin' and platform_machine == 'arm64'",  # mflux needs <2
   # Everything else: PyTorch engine (NVIDIA, or slow on the CPU)
   "accelerate>=1.0; sys_platform != 'darwin' or platform_machine != 'arm64'",
   "diffusers==0.43.0; sys_platform != 'darwin' or platform_machine != 'arm64'",
+  "huggingface-hub>=2.4,<3; sys_platform != 'darwin' or platform_machine != 'arm64'",
   "torch>=2.13; sys_platform != 'darwin' or platform_machine != 'arm64'",
-  "transformers>=5.5,<6; sys_platform != 'darwin' or platform_machine != 'arm64'",
+  "transformers>=5.25,<6; sys_platform != 'darwin' or platform_machine != 'arm64'",
 ]
 
 [project.scripts]

@@ -86,7 +86,8 @@ What we tested and how each did: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 - **Linux or Windows with an NVIDIA card:** uses PyTorch and diffusers at full precision, for `z-image`, `klein` and
   `ernie`. On Windows, run `uv run imagegen` in place of `./imagegen`. The standard PyTorch package for Windows has no
   NVIDIA support, so [install the CUDA build](https://pytorch.org/get-started/locally/) into `.venv` and then use
-  `uv run --no-sync imagegen`.
+  `uv run --no-sync imagegen`. After an update of this folder, run `uv sync` and install the CUDA build again: `--no-sync`
+  keeps the old Python and libraries.
 - **No graphics card:** works, but expect a long wait for each picture.
 
 ## If something goes wrong

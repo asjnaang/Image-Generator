@@ -11,7 +11,11 @@ while [ -L "$self" ]; do
 done
 here=$(cd "$(dirname "$self")" && pwd)
 
-[ -d "$here/.venv" ] || echo "Setting up (once)..." >&2
+if [ ! -d "$here/.venv" ]; then
+  echo "Setting up (once)..." >&2
+elif ! grep -q '^version_info = 3\.13' "$here/.venv/pyvenv.cfg" 2>/dev/null; then
+  echo "Moving to Python 3.13 (once): the libraries are installed again. If this stops, run the same command again." >&2
+fi
 uv=$(command -v uv || true)
 if [ -z "$uv" ]; then
   uv=$here/.uv/bin/uv
