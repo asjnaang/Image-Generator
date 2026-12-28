@@ -16,6 +16,7 @@ from imagegen.errors import ImagegenError
 GB = 1000**3
 # Written into the downloaded folder once every file has arrived. The Hugging Face cache makes that folder at the
 # first file, so the folder alone doesn't show that a download finished. Deleting the weights deletes the note too.
+# It lists the files that arrived.
 DONE = ".imagegen-complete"
 # Written next to a download that this tool started. Only those originals are deleted once a smaller copy is kept;
 # any other was put there for another tool.
@@ -44,16 +45,26 @@ def local(weights: Weights) -> Path | None:
     if folder := kept(weights):
         return folder
     from huggingface_hub import snapshot_download
-    from huggingface_hub.errors import LocalEntryNotFoundError
+    from huggingface_hub.errors import IncompleteSnapshotError, LocalEntryNotFoundError
 
     try:
         folder = Path(snapshot_download(weights.repo, local_files_only=True, ignore_patterns=[*weights.skip]))
+    except IncompleteSnapshotError as e:
+        # diffusers fetches only the files that it needs, so the library misses the others. Ask our own note instead.
+        folder = Path(e.snapshot_path)
+        return folder if _all_noted_files(folder) else None
     except LocalEntryNotFoundError:
         return None
     if not (folder / DONE).is_file():
         return None
     # A file deleted from the cache leaves a dangling link behind
     return folder if all(p.exists() for p in folder.rglob("*")) else None
+
+
+def _all_noted_files(folder: Path) -> bool:
+    note = folder / DONE
+    names = note.read_text(encoding="utf-8").splitlines() if note.is_file() else []
+    return bool(names) and all((folder / name).exists() for name in names)  # older notes are empty: check online once
 
 
 def downloaded_bytes(repo: str) -> int:
@@ -92,7 +103,8 @@ def ensure(weights: Weights, name: str, engine: str, refresh: bool = False) -> P
         raise ImagegenError(
             f"The download of {name} stopped: {reason}\nRun the same command again; the files that arrived are kept."
         ) from None
-    (folder / DONE).touch()
+    names = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file() and p.name != DONE)
+    (folder / DONE).write_text("\n".join(names), encoding="utf-8")
     return folder
 
 
