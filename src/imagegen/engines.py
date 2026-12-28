@@ -11,9 +11,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
-from imagegen import hardware
+from imagegen import hardware, weights
 from imagegen.catalog import Model, Weights
-from imagegen.errors import Cancelled
+from imagegen.errors import Cancelled, ImagegenError
 
 if TYPE_CHECKING:
     from PIL.Image import Image
@@ -105,7 +105,18 @@ class DiffusersEngine:
         from diffusers import DiffusionPipeline
 
         self._torch = torch
-        self._pipe = DiffusionPipeline.from_pretrained(folder, dtype=torch.bfloat16, local_files_only=True)
+        try:
+            self._pipe = DiffusionPipeline.from_pretrained(
+                folder, dtype=torch.bfloat16, local_files_only=True, use_safetensors=True
+            )
+        except OSError as e:
+            # What both libraries say when a part has no such file. A damaged one gives other words, which are kept.
+            if not (str(e).startswith("Error no file named") and "safetensors" in str(e)):
+                raise
+            raise ImagegenError(
+                f"The files of {model.name} on this computer are not all in the safetensors format, the only one this "
+                f"tool loads. Delete this folder and download again: {weights.hub_folder(model.hub.repo)}"
+            ) from None
         if torch.cuda.is_available():
             # Keeps only the part that is working on the card, so models larger than its memory still run
             self._pipe.enable_model_cpu_offload()
