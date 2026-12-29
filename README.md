@@ -88,7 +88,10 @@ What we tested and how each did: [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
   NVIDIA support, so [install the CUDA build](https://pytorch.org/get-started/locally/) into `.venv` and then use
   `uv run --no-sync imagegen`. After an update of this folder, run `uv sync` and install the CUDA build again: `--no-sync`
   keeps the old Python and libraries.
-- **No graphics card:** works, but expect a long wait for each picture.
+- **No graphics card:** expect a long wait for each picture.
+
+Real pictures have only been made on a Mac so far. Linux only has automatic tests, without a picture, and nothing has been
+tested on Windows.
 
 ## If something goes wrong
 
@@ -116,7 +119,10 @@ and wide shapes keep their ratio at small sizes.
 uv sync --group dev
 uv run pytest
 uv run ruff check src tests
+uv run ruff format --check src tests
 ```
+
+GitHub runs the same checks on Linux and macOS for every pull request.
 
 ## License
 
