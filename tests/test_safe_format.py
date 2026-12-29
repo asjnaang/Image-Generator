@@ -80,8 +80,9 @@ def test_the_command_shows_that_explanation(pipeline, monkeypatch, tmp_path):
 def test_the_folder_to_delete_holds_the_files_themselves(pipeline):
     """The folder that the library loads from holds only links, so deleting that one would repair nothing."""
     pipeline.error = OSError("Error no file named model.safetensors found in directory folder.")
-    with pytest.raises(ImagegenError, match="models--Tongyi-MAI--Z-Image-Turbo$"):
+    with pytest.raises(ImagegenError, match="models--Tongyi-MAI--Z-Image-Turbo$") as told:
         load()
+    assert "Hugging Face cache, which other tools may use" in str(told.value)
 
 
 @pytest.mark.parametrize(

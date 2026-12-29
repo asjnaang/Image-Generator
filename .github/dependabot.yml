@@ -6,7 +6,11 @@ updates:
       interval: weekly
     groups:
       libraries: # larger steps come one by one, because the Mac and Linux engines need different versions
+        exclude-patterns: [diffusers, httpx, mflux, ruff]
         update-types: [minor, patch]
+      early-libraries: # below 1.0, where a minor update can break things, so only patches come together
+        patterns: [diffusers, httpx, mflux, ruff]
+        update-types: [patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
