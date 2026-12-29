@@ -5,7 +5,7 @@ from collections import namedtuple
 import httpx
 import huggingface_hub
 import pytest
-from huggingface_hub.errors import LocalEntryNotFoundError
+from huggingface_hub.errors import IncompleteSnapshotError, LocalEntryNotFoundError
 
 from imagegen import catalog, engines, weights
 from imagegen.catalog import Weights
@@ -32,6 +32,8 @@ def hub(tmp_path, monkeypatch):
 
     def download(repo_id, local_files_only=False, **_):
         if local_files_only:
+            if snapshot.exists() and hub_state.leaves_files_out:
+                raise IncompleteSnapshotError("1 file(s) are missing (assets/sample.png)", str(snapshot))
             if snapshot.exists():
                 return str(snapshot)
             raise LocalEntryNotFoundError("none")
@@ -46,6 +48,7 @@ def hub(tmp_path, monkeypatch):
 
     class hub_state:
         offline = False
+        leaves_files_out = False  # as diffusers does with files that no picture needs
         error = LocalEntryNotFoundError
 
     hub_state.calls, hub_state.repo = calls, repo
@@ -70,6 +73,28 @@ def test_finished_download_needs_no_network(hub):
     hub.offline = True
     weights.ensure(SOURCE, "Model", "mflux")
     assert len(hub.calls) == 1
+
+
+def test_download_without_the_files_nobody_needs_is_a_finished_one(hub):
+    hub.leaves_files_out = True
+    folder = weights.ensure(SOURCE, "Model", "mflux")
+    hub.offline = True
+    assert weights.local(SOURCE) == folder
+    assert weights.ensure(SOURCE, "Model", "mflux") == folder
+    assert len(hub.calls) == 1
+
+
+def test_that_download_is_still_checked(hub):
+    hub.leaves_files_out = hub.offline = True
+    with pytest.raises(ImagegenError):
+        weights.ensure(SOURCE, "Model", "mflux")
+    assert weights.local(SOURCE) is None  # interrupted
+    hub.offline = False
+    folder = weights.ensure(SOURCE, "Model", "mflux")
+    (folder / "two").unlink()
+    assert weights.local(SOURCE) is None  # a file was deleted
+    (folder / weights.DONE).write_text("")
+    assert weights.local(SOURCE) is None  # a note from an older version, without the list
 
 
 def test_deleted_file_is_noticed(hub):
