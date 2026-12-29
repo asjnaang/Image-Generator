@@ -9,6 +9,8 @@ Checked on 2026-12-22. Models and licences change; follow the links before relyi
    never downloads without a typed yes.
 3. Adds something the others don't: speed, realism, text or layout.
 
+On Linux and Windows, only weights in the safetensors format are downloaded and loaded.
+
 | Model | Public rank* | Licence | Steps |
 | --- | --- | --- | --- |
 | [Ming-Image 0.2 Design](https://huggingface.co/inclusionAI/Ming-Image-0.2-Design) | 1094 | MIT | 12 |

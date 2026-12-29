@@ -22,7 +22,7 @@ DONE = ".imagegen-complete"
 OURS = ".imagegen-download"
 
 
-def _hub_folder(repo: str) -> Path:
+def hub_folder(repo: str) -> Path:
     from huggingface_hub.constants import HF_HUB_CACHE
 
     return Path(HF_HUB_CACHE) / f"models--{repo.replace('/', '--')}"
@@ -36,7 +36,7 @@ def kept(weights: Weights) -> Path | None:
 
 def _kept_folder(weights: Weights) -> Path:
     # Laid out like a download, so that `hf cache` lists and deletes it like one
-    return _hub_folder(f"imagegen/{weights.kept_as}") / "snapshots" / "1"
+    return hub_folder(f"imagegen/{weights.kept_as}") / "snapshots" / "1"
 
 
 def local(weights: Weights) -> Path | None:
@@ -58,7 +58,7 @@ def local(weights: Weights) -> Path | None:
 
 def downloaded_bytes(repo: str) -> int:
     total = 0
-    for file in (_hub_folder(repo) / "blobs").glob("*"):
+    for file in (hub_folder(repo) / "blobs").glob("*"):
         try:
             total += file.stat().st_blocks * 512 if hasattr(os, "statvfs") else file.stat().st_size
         except FileNotFoundError:  # renamed when it finished
@@ -72,7 +72,7 @@ def ensure(weights: Weights, name: str, engine: str, refresh: bool = False) -> P
     if folder:
         return folder
     _check_room(weights, name)
-    repo = _hub_folder(weights.repo)
+    repo = hub_folder(weights.repo)
     if weights.kept_as and not repo.exists():
         repo.mkdir(parents=True)
         (repo / OURS).touch()
@@ -126,7 +126,7 @@ def keep_smaller(weights: Weights, name: str, save: Callable[[Path], None]) -> P
 
 def drop_original(weights: Weights) -> None:
     """Delete the original behind a smaller copy, but only one that this tool downloaded."""
-    repo = _hub_folder(weights.repo).resolve()  # the cache folder can be a link, and the library follows it
+    repo = hub_folder(weights.repo).resolve()  # the cache folder can be a link, and the library follows it
     if not kept(weights) or not (repo / OURS).is_file():
         return
     from huggingface_hub import scan_cache_dir
@@ -172,11 +172,19 @@ def _fetch(weights: Weights, engine: str) -> str:
         return snapshot_download(weights.repo, ignore_patterns=[*weights.skip])
     from diffusers import DiffusionPipeline  # skips files in the repo that the pipeline doesn't use
 
-    return DiffusionPipeline.download(weights.repo)
+    try:
+        return DiffusionPipeline.download(weights.repo, use_safetensors=True)
+    except OSError as e:
+        # Other errors can name a .safetensors file too, so only the library's own words for this one count
+        if "Could not find the necessary `safetensors` weights" not in str(e):
+            raise
+        raise ImagegenError(
+            f"{weights.repo} has no weights in the safetensors format, the only one this tool loads."
+        ) from None
 
 
 def _check_room(weights: Weights, name: str) -> None:
-    disk = _on_disk(_hub_folder(weights.repo))
+    disk = _on_disk(hub_folder(weights.repo))
     missing = weights.download_gb - downloaded_bytes(weights.repo) / GB + weights.kept_gb
     free = shutil.disk_usage(disk).free / GB
     if missing + 2 > free:
