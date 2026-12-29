@@ -63,6 +63,13 @@ class Desk:
 
     def cancel(self) -> None:
         self._cancel.set()
+        threading.Thread(target=self._cut_download, daemon=True).start()
+
+    def _cut_download(self) -> None:
+        # Again until it has ended: the library moves on to the next file when one is cut off
+        while self._cancel.is_set() and self.state()["phase"] in ("starting", "downloading"):
+            weights.abort()
+            time.sleep(0.5)
 
     def state(self) -> dict[str, object]:
         with self._lock:
@@ -105,12 +112,15 @@ class Desk:
             model, jobs = self._orders.get()
             try:
                 made = studio.run([model], jobs, lambda m, j: self.output / f"{j.name}.png")
+                if self._cancel.is_set():  # a download that was cut off counts as failed there
+                    raise Cancelled
                 failed = next((p.error for p in made if p.status == "failed"), None)
                 end = {"phase": "failed", "error": failed} if failed else {"phase": "idle"}
             except Cancelled:
                 end = {"phase": "idle"}
             except Exception as e:  # the worker has to outlive anything a picture can do
-                end = {"phase": "failed", "error": f"{type(e).__name__}: {e}"}
+                stopped = self._cancel.is_set()
+                end = {"phase": "idle"} if stopped else {"phase": "failed", "error": f"{type(e).__name__}: {e}"}
             with self._lock:
                 self._state = end
 

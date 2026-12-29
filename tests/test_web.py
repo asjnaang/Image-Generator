@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from imagegen import web
+from imagegen import web, weights
 from imagegen.errors import ImagegenError
 from imagegen.hardware import Machine
 
@@ -74,6 +74,29 @@ def test_busy_and_stop(site, stub, monkeypatch):
     go.set()
     wait(site)
     assert stub.made == []
+
+
+def test_stop_cuts_a_download_off_and_the_next_order_starts_again(site, monkeypatch):
+    cuts = []
+
+    def download(source, name, engine, refresh=False):
+        cuts.append(threading.Event())
+        assert cuts[-1].wait(5)
+        raise RuntimeError("aborted")  # any error: which one the library raises is its own business
+
+    monkeypatch.setattr(weights, "local", lambda source: None)
+    monkeypatch.setattr(weights, "ensure", download)
+    monkeypatch.setattr(weights, "abort", lambda: cuts[-1].set() if cuts else None)
+    for number in (1, 2):
+        assert site("POST", "/api/make", {"prompt": "a fox"})[0] == 200
+        wait(site, "downloading")
+        site("POST", "/api/stop")
+        assert "error" not in wait(site)  # stopped by the person, so not a failure
+        assert len(cuts) == number
+
+
+def test_the_page_offers_stop_during_a_download(site):
+    assert b'$("stop").hidden = !busy;' in site("GET", "/")[1]
 
 
 def test_other_websites_are_kept_out(site):
