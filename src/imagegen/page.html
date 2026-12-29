@@ -131,7 +131,7 @@
         if (mark !== last) await loadPictures();
         last = mark;
         busy = nowBusy;
-        $("stop").hidden = !busy || state.phase === "downloading";
+        $("stop").hidden = !busy;
         about();
         show(state);
       } catch {
