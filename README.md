@@ -97,7 +97,7 @@ tested on Windows.
 
 | You see | Do |
 | --- | --- |
-| The download stopped | Run the same command again. The files that already arrived are kept. |
+| The download stopped, or you pressed Stop | Run the same command, or press Make, again. The files that already arrived are kept. |
 | Not enough disk space | Set `HF_HOME` to a folder on a larger disk. Models are shared with other tools that use that folder. |
 | The Mac slows down or the run is killed | Close other apps, use a smaller `--size`, or add `--precision q4`. |
 | Port 7860 is in use | `./imagegen ui --port 7861` |
