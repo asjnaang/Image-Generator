@@ -115,7 +115,8 @@ class DiffusersEngine:
                 raise
             raise ImagegenError(
                 f"The files of {model.name} on this computer are not all in the safetensors format, the only one this "
-                f"tool loads. Delete this folder and download again: {weights.hub_folder(model.hub.repo)}"
+                f"tool loads. They are in the Hugging Face cache, which other tools may use too. If none of them needs "
+                f"this model, delete its folder and download again: {weights.hub_folder(model.hub.repo)}"
             ) from None
         if torch.cuda.is_available():
             # Keeps only the part that is working on the card, so models larger than its memory still run
