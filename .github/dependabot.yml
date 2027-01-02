@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore: # the Mac and Linux engines need different versions of these two, and an update sets one for both, which fails.
+      # Raise them by hand together with mflux and diffusers. Security updates still come.
+      - dependency-name: huggingface-hub
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: transformers
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
     groups:
       libraries: # larger steps come one by one, because the Mac and Linux engines need different versions
         exclude-patterns: [diffusers, httpx, mflux, ruff]
